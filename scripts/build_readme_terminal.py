@@ -13,7 +13,7 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent / "assets" / "readme"
 FONT = "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
 
-# palette shared with assets/banner.svg
+# palette shared by every README image
 PAGE = "#0a0e0c"
 BG = "#0d1210"
 BAR = "#111713"
@@ -427,7 +427,7 @@ BUTTONS = [
 
 # ---------------------------------------------------------------- banner
 
-BANNER = Path(__file__).resolve().parent.parent / "assets" / "banner.svg"
+BANNER = OUT / "hero.svg"
 LOOP = 3.0  # seconds per agent/environment step
 WALLS = {(3, 0), (4, 2), (1, 3), (0, 2)}
 # where the agent slides to on each step (it stops only at walls or edges)
