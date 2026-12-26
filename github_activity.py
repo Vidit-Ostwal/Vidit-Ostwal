@@ -1,9 +1,15 @@
+"""Email me when my GitHub followers changed since the last run."""
+
 import os
+
 from helper_function import (
-    check_new_github_followers,
+    compare_followers,
+    fetch_followers,
+    follower_email_body,
     follower_email_subject,
+    load_followers,
+    save_followers,
     send_email,
-    update_usd_tt_buy_history,
 )
 
 try:
@@ -14,26 +20,31 @@ except ImportError:
 
 
 def main():
-    username = os.environ.get('GITHUB_USERNAME')
-    token = os.environ.get('GITHUB_TOKEN')
+    previous = load_followers()
+    current = fetch_followers(os.environ["GITHUB_USERNAME"], os.environ["GITHUB_TOKEN"])
 
-    if not username or not token:
-        print("Please set GITHUB_USERNAME and GITHUB_TOKEN environment variables.")
+    if previous is None:
+        save_followers(current)
+        print(f"First run: saved {len(current)} followers to compare against next time.")
         return
 
-    new_followers, lost_followers, total_followers = check_new_github_followers(username, token)
-    tt_rates = update_usd_tt_buy_history()
+    new, lost = compare_followers(previous, current)
+    if not new and not lost:
+        print(f"No follower changes ({len(current)} followers). No email sent.")
+        return
+
+    text_body, html_body = follower_email_body(new, lost, len(current))
     send_email(
-        sender_email=os.environ.get('SEND_GMAIL'),
-        receiver_email=os.environ.get('RECIEVE_GMAIL'),
-        app_password=os.environ.get('GMAIL_APP_PASSWORD'),
-        subject=follower_email_subject(new_followers, lost_followers, tt_rates),
-        new_followers=new_followers,
-        lost_followers=lost_followers,
-        total_followers=total_followers,
-        tt_rates=tt_rates,
+        sender_email=os.environ["SEND_GMAIL"],
+        receiver_email=os.environ["RECIEVE_GMAIL"],
+        app_password=os.environ["GMAIL_APP_PASSWORD"],
+        subject=follower_email_subject(new, lost),
+        text_body=text_body,
+        html_body=html_body,
     )
-    print("Email sent successfully!")
+    # Saved only after the email is out, so a failed email is retried on the next run.
+    save_followers(current)
+    print(f"Email sent: {len(new)} new, {len(lost)} lost, {len(current)} total.")
 
 
 if __name__ == "__main__":
