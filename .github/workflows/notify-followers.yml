@@ -29,7 +29,7 @@ jobs:
         SEND_GMAIL: ${{ secrets.SEND_GMAIL }}
         RECIEVE_GMAIL: ${{ secrets.RECIEVE_GMAIL }}
         GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-      run: python github_activity.py
+      run: python notify_followers.py
 
     - name: Save followers for the next run
       run: |
